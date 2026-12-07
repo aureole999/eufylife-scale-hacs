@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'version.txt'
+      - "version.txt"
   workflow_dispatch:
 
 permissions:
@@ -23,18 +23,18 @@ jobs:
       - name: Get version from version.txt
         id: version
         run: |
-          VERSION=$(cat version.txt | tr -d '\n\r\t ')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          VERSION=$(tr -d '\n\r\t ' < version.txt)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION"
 
       - name: Check if tag exists
         id: tag_check
         run: |
           if git tag --list | grep -q "^v${{ steps.version.outputs.version }}$"; then
-            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "::warning::Tag v${{ steps.version.outputs.version }} already exists - skipping release creation"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Tag v${{ steps.version.outputs.version }} does not exist - proceeding with release"
           fi
 
@@ -42,54 +42,35 @@ jobs:
         if: steps.tag_check.outputs.exists == 'false'
         id: changelog
         run: |
-          # Get the latest stable tag. Pre-release tags sort above their own
-          # stable tag (v2.3.0-beta1 > v2.3.0), so including them would cut the
-          # changelog off at the beta and drop everything released with it.
-          LATEST_TAG=$(git tag --sort=-version:refname | grep -vE '\-(alpha|beta|rc)' | head -n 1)
-          
-          # If no previous tag exists, use initial commit
+          LATEST_TAG=$(git tag --sort=-version:refname | grep -vE '\-(alpha|beta|rc)' | head -n 1 || true)
           if [ -z "$LATEST_TAG" ]; then
             LATEST_TAG=$(git rev-list --max-parents=0 HEAD)
           fi
-          
-          # Generate changelog
-          CHANGELOG=$(git log ${LATEST_TAG}..HEAD --pretty=format:"- %s" --no-merges)
-          
-          # If changelog is empty, provide a default message
+          CHANGELOG=$(git log "${LATEST_TAG}..HEAD" --pretty=format:"- %s" --no-merges)
           if [ -z "$CHANGELOG" ]; then
             CHANGELOG="- Version ${{ steps.version.outputs.version }} release"
           fi
-          
-          echo "changelog<<EOF" >> $GITHUB_OUTPUT
-          echo "$CHANGELOG" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          {
+            echo "changelog<<EOF"
+            echo "$CHANGELOG"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Create Release
+      - name: Create GitHub Release
         if: steps.tag_check.outputs.exists == 'false'
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          release_name: Release v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          prerelease: ${{ contains(steps.version.outputs.version, '-') }}
           body: |
             ## Changes in v${{ steps.version.outputs.version }}
-            
+
             ${{ steps.changelog.outputs.changelog }}
-            
-            ## Installation
-            
-            ### HACS (Recommended)
-            1. Have HACS installed
-            2. In the HACS panel, go to "Integrations"
-            3. Click the "+ EXPLORE & DOWNLOAD REPOSITORIES" button
-            4. Search for "EufyLife API"
-            5. Download this integration
-            6. Restart Home Assistant
-            
-            ### Manual Installation
-            1. Download the latest release
-            2. Extract the files to your `custom_components/eufylife_api/` directory
-            3. Restart Home Assistant
-          draft: false
-          prerelease: ${{ contains(steps.version.outputs.version, '-') }} 
+
+            ## Installation via HACS
+
+            1. Open **HACS** → **Integrations** → **⋮ (Menu)** → **Custom repositories**
+            2. Add `https://github.com/aureole999/eufylife-api-hacs` with category **Integration**
+            3. Search for **EufyLife API** and download
+            4. Restart Home Assistant

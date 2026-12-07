@@ -5,78 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-08
+
+### Added
+- **App-Free Wi-Fi Scale Sync**: Polls `wifi_scale/raw_data/{device_id}` and `wifi_scale/unmatched_data` directly so Wi-Fi scale weigh-ins appear without opening the EufyLife mobile app.
+- **Optional Official Cloud Write-Back**: Configurable option to compute body composition from pending Wi-Fi raw measurements, upload them via `POST /v1/device/bulkData`, and clean up processed `wifi_scale/raw_data` entries.
+- **Body Composition Algorithms (`bodyfat_calc.py`)**:
+  - Official Eufy/Holtek `BhTwoLegs140` impedance decoder and 13-metric body composition model
+  - `official_smooth` (removes hard weight/height step discontinuities such as male `< 61.0 kg`)
+  - `tanita_siri` and `tanita_brozek` (Jebb et al., 2000 foot-to-foot 50 kHz equations)
+  - `hsieh_2011` (Asian foot-to-foot DXA-calibrated equation)
+  - Consistent recalculation of derived metrics (`body_fat_mass`, `muscle_mass`, `water_percentage`, `skeletal_muscle_mass`, `protein_ratio`, Katch-McArdle `bmr`, `subcutaneous_fat_rate`) when a non-official primary algorithm is used
+  - Automatic child fallback (`< 18` or `baby` profile) to the official equation
+- **Independent Comparison Body Fat Sensor (`body_fat_alt`)**: Configurable secondary algorithm sensor that recalculates immediately on option changes, or can be disabled to hide/remove the entity.
+- **Decoded Bioelectrical Impedance Sensor (`impedance`)** and configurable **Impedance Calibration Offset (Ω)**.
+- **Translations**: Added `translations/en.json` and `translations/zh-Hans.json`.
+
+### Changed
+- Already-persisted official cloud records (`/v1/device/data`) are kept verbatim in Home Assistant main sensors so HA stays strictly synchronized with the EufyLife cloud and mobile app; the comparison sensor remains live-configurable.
+- Removed restrictive country allowlist in `hacs.json` for worldwide HACS compatibility.
+
+### Fixed
+- Fixed `AttributeError: property 'config_entry' of 'EufyLifeAPIOptionsFlow' object has no setter` on Home Assistant 2025.12+/2026+.
+- Sorted `manifest.json` keys for Hassfest compliance and modernized GitHub Actions workflows.
+
+## [2.3.0] - 2026-09-25
+
+### Added
+- Eufy E10 light support (Outdoor Pathway `T8L30` and Indoor Floor Lamp `T8L40`), including RGBWW color control, classic presets, segmented DIY mode, and cloud MQTT state synchronization (from upstream `m4ary/eufylife-api-hacs`).
+
 ## [1.1.1] - 2025-01-09
 
 ### Fixed
-- **Deprecation Warning**: Removed explicit config_entry assignment in OptionsFlow to fix deprecation warning in Home Assistant 2025.12+
-- **Future Compatibility**: Integration now follows current Home Assistant best practices for options flow
-
-### Technical Changes
-- Simplified EufyLifeAPIOptionsFlow class initialization
-- Removed deprecated explicit config_entry property assignment
+- Removed explicit `config_entry` assignment in `OptionsFlow` for Home Assistant 2025.12+ compatibility.
 
 ## [1.1.0] - 2025-01-09
 
 ### Added
-- **Configurable Update Intervals**: Users can now choose update frequency from 1 minute to 12 hours
-- **Options Flow Support**: Change update interval after setup without recreating the integration
-- **Dynamic Interval Updates**: Changes take effect immediately without restarting Home Assistant
-- **Interval Display**: Current update interval shown in sensor attributes
-- **Re-authentication Support**: Improved handling for expired tokens
-
-### Changed
-- **Default Update Interval**: Still 5 minutes but now user-configurable
-- **Data Coordinator**: Enhanced to support dynamic interval changes
-- **Sensor Attributes**: Added update interval information to all sensors
-- **Logging**: Improved logging for interval changes and coordinator status
-
-### Available Update Intervals
-- 1 minute (for frequent weighing sessions)
-- 2 minutes  
-- 5 minutes (recommended default)
-- 10, 15, 30 minutes (moderate usage)
-- 1, 2, 6, 12 hours (occasional use)
-
-### Technical Changes
-- Enhanced config flow with update interval selection
-- Added options flow for post-setup configuration
-- Improved data coordinator with configurable intervals
-- Updated strings.json with interval option translations
-- Added config entry update listener for dynamic changes
+- Configurable update intervals (1 minute to 12 hours) via Options Flow.
 
 ## [1.0.0] - 2025-01-09
 
 ### Added
-- Initial release of EufyLife API integration for Home Assistant
-- Email/password authentication through Home Assistant UI
-- Multi-user support for family members on the same scale
-- Weight tracking sensors (current weight, target weight)
-- Body composition sensors (body fat, muscle mass, BMI)
-- Automatic device discovery and setup
-- Data coordinator for efficient API polling every 5 minutes
-- Token management with 30-day expiry handling
-- HACS compatibility for easy installation
-- Comprehensive error handling and logging
-- Support for EufyLife Smart Scale P3 and other models
-
-### Features
-- Native Home Assistant integration with config flow
-- Individual devices for each family member
-- Sensor entities with proper device classes and units
-- State attributes including last update timestamp
-- Secure credential storage in Home Assistant
-- Real-time weight and body composition monitoring
-
-### API Endpoints
-- Authentication via `/v1/user/v2/email/login`
-- Weight data from `/v1/customer/all_target`
-- Detailed customer data from `/v1/customer/target/{customer_id}`
-
-## [Unreleased]
-
-### Planned
-- Automatic token refresh functionality
-- Historical weight data trends
-- Additional body composition metrics
-- Goal tracking and notifications
-- Enhanced error recovery mechanisms 
+- Initial release of EufyLife API integration for Home Assistant.

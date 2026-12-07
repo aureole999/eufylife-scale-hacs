@@ -1,0 +1,57 @@
+{
+  "options": {
+    "step": {
+      "init": {
+        "title": "EufyLife API 选项",
+        "description": "配置 Wi-Fi 原始数据云端回写、主/对比体脂率算法及阻抗校准偏移。",
+        "data": {
+          "country": "国家代码",
+          "update_interval": "轮询间隔",
+          "sync_unmatched_to_official": "将拉取的 Wi-Fi 原始/未认领数据写回官方云端",
+          "official_bodyfat_algorithm": "覆盖官方体脂率的算法（主传感器 & 云端回写）",
+          "compare_bodyfat_algorithm": "对比用体脂率传感器的算法",
+          "impedance_offset": "阻抗校准偏移 (Ω)"
+        },
+        "data_description": {
+          "country": "创建 EufyLife 账号时的两位国家代码（如 US、JP、CN）。",
+          "update_interval": "向 EufyLife 云端轮询新体重数据的频率。",
+          "sync_unmatched_to_official": "开启后，拉取到 Wi-Fi 秤原始/未认领数据时会自动按主算法计算并回写到官方 /v1/device/data；关闭时仅只读拉取并在 HA 中显示。",
+          "official_bodyfat_algorithm": "用于新称重 Wi-Fi 原始数据的计算与回写官方云端；已经写入云端的记录在 HA 主传感器中保持与云端完全一致（未满 18 岁儿童始终自动回退官方原版）。",
+          "compare_bodyfat_algorithm": "用于独立对比体脂率传感器的算法，切换选项或阻抗偏移后会立即重新计算并更新；选择「关闭」则会隐藏/移除对比传感器。",
+          "impedance_offset": "加在解码阻抗（Ω）上的校准偏移，作用于自定义算法（官方原版 Bh140 始终按 0 Ω 计算，以保持纯粹的官方基准值）。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "official_bodyfat_algorithm": {
+      "options": {
+        "official": "不覆盖 — Eufy / Holtek 官方原版 (Bh140)",
+        "official_smooth": "Eufy / Holtek 去跳变平滑版 (无 61kg 分段)",
+        "tanita_siri": "Tanita 双脚公式 (Siri，光滑无跳变)",
+        "tanita_brozek": "Tanita 双脚公式 (Brožek，光滑无跳变)",
+        "hsieh_2011": "Hsieh 2011 亚洲双脚 DXA 公式"
+      }
+    },
+    "compare_bodyfat_algorithm": {
+      "options": {
+        "disabled": "关闭（不显示对比传感器）",
+        "official": "Eufy / Holtek 官方原版 (Bh140)",
+        "official_smooth": "Eufy / Holtek 去跳变平滑版 (无 61kg 分段)",
+        "tanita_siri": "Tanita 双脚公式 (Siri，光滑无跳变)",
+        "tanita_brozek": "Tanita 双脚公式 (Brožek，光滑无跳变)",
+        "hsieh_2011": "Hsieh 2011 亚洲双脚 DXA 公式"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "body_fat_alt": {
+        "name": "体脂率（对比算法）"
+      },
+      "impedance": {
+        "name": "生物电阻抗"
+      }
+    }
+  }
+}

@@ -1,12 +1,12 @@
 {
   "domain": "eufylife_api",
   "name": "EufyLife API",
-  "codeowners": ["@m4ary"],
+  "codeowners": ["@aureole999", "@m4ary"],
   "config_flow": true,
-  "documentation": "https://github.com/m4ary/eufylife-api-hacs",
-  "issue_tracker": "https://github.com/m4ary/eufylife-api-hacs/issues",
+  "documentation": "https://github.com/aureole999/eufylife-api-hacs",
   "integration_type": "device",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/aureole999/eufylife-api-hacs/issues",
   "requirements": ["requests>=2.25.0", "paho-mqtt>=2.1.0"],
-  "version": "2.3.0"
+  "version": "2.4.0"
 }

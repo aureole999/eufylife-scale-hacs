@@ -42,16 +42,43 @@
         "description": "Configure your EufyLife API integration options.",
         "data": {
           "country": "Country Code",
-          "update_interval": "Update Interval"
+          "update_interval": "Update Interval",
+          "sync_unmatched_to_official": "Sync Wi-Fi raw/unmatched data back to official Eufy cloud",
+          "official_bodyfat_algorithm": "Primary Body Fat Algorithm (Overrides Official Sensor & Cloud Upload)",
+          "compare_bodyfat_algorithm": "Comparison Body Fat Sensor Algorithm",
+          "impedance_offset": "Impedance Calibration Offset (Ω)"
         },
         "data_description": {
           "country": "2-letter country code (e.g. US, DE, GB) where your EufyLife account was created. This determines which regional API server is used.",
-          "update_interval": "How often to check for new weight data"
+          "update_interval": "How often to check for new weight data",
+          "sync_unmatched_to_official": "When enabled, newly fetched Wi-Fi scale raw/unmatched records are calculated using the Primary algorithm and written back to official /v1/device/data. When disabled, raw data is read-only for Home Assistant.",
+          "official_bodyfat_algorithm": "Algorithm used when calculating new Wi-Fi scale records for cloud write-back (and pending raw records). Already-persisted cloud records are kept verbatim in HA main sensors so HA stays identical to Eufy cloud. Children (<18) always fall back to official.",
+          "compare_bodyfat_algorithm": "Optional secondary algorithm shown in the comparison Body Fat sensor (updates immediately when changed). Select Disabled to hide/remove the comparison sensor.",
+          "impedance_offset": "Offset in ohms added to decoded impedance for custom algorithms (Official Bh140 always uses 0 Ω to preserve exact official values)."
         }
       }
     }
   },
   "selector": {
+    "official_bodyfat_algorithm": {
+      "options": {
+        "official": "Do not override — Eufy / Holtek Official (Bh140)",
+        "official_smooth": "Eufy / Holtek Smooth (No 61kg jump)",
+        "tanita_siri": "Tanita Foot-to-Foot (Siri, smooth)",
+        "tanita_brozek": "Tanita Foot-to-Foot (Brozek, smooth)",
+        "hsieh_2011": "Hsieh 2011 (Asian Foot-to-Foot DXA)"
+      }
+    },
+    "compare_bodyfat_algorithm": {
+      "options": {
+        "disabled": "Disabled (hide comparison sensor)",
+        "official": "Eufy / Holtek Official (Bh140)",
+        "official_smooth": "Eufy / Holtek Smooth (No 61kg jump)",
+        "tanita_siri": "Tanita Foot-to-Foot (Siri, smooth)",
+        "tanita_brozek": "Tanita Foot-to-Foot (Brozek, smooth)",
+        "hsieh_2011": "Hsieh 2011 (Asian Foot-to-Foot DXA)"
+      }
+    },
     "update_interval": {
       "options": {
         "1_minute": "1 minute",
@@ -83,6 +110,12 @@
       },
       "bmi": {
         "name": "BMI"
+      },
+      "body_fat_alt": {
+        "name": "Body Fat (Algorithm)"
+      },
+      "impedance": {
+        "name": "Impedance"
       }
     },
     "number": {

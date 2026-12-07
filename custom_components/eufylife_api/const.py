@@ -8,6 +8,48 @@ CONF_PASSWORD = "password"
 CONF_UPDATE_INTERVAL = "update_interval"
 CONF_COUNTRY = "country"
 CONF_DATA_LOOKBACK_DAYS = "data_lookback_days"
+CONF_SYNC_UNMATCHED_TO_OFFICIAL = "sync_unmatched_to_official"
+CONF_OFFICIAL_BODYFAT_ALGORITHM = "official_bodyfat_algorithm"
+CONF_COMPARE_BODYFAT_ALGORITHM = "compare_bodyfat_algorithm"
+CONF_IMPEDANCE_OFFSET = "impedance_offset"
+
+# Legacy option keys (for seamless migration)
+CONF_BODYFAT_ALGORITHM = "bodyfat_algorithm"
+CONF_ALGORITHM_DISPLAY_MODE = "algorithm_display_mode"
+
+# Body fat algorithm choices
+ALGO_DISABLED = "disabled"
+ALGO_OFFICIAL = "official"
+ALGO_OFFICIAL_SMOOTH = "official_smooth"
+ALGO_TANITA_SIRI = "tanita_siri"
+ALGO_TANITA_BROZEK = "tanita_brozek"
+ALGO_HSIEH_2011 = "hsieh_2011"
+
+OFFICIAL_ALGORITHM_OPTIONS = [
+    ALGO_OFFICIAL,
+    ALGO_OFFICIAL_SMOOTH,
+    ALGO_TANITA_SIRI,
+    ALGO_TANITA_BROZEK,
+    ALGO_HSIEH_2011,
+]
+
+COMPARE_ALGORITHM_OPTIONS = [
+    ALGO_DISABLED,
+    ALGO_OFFICIAL,
+    ALGO_OFFICIAL_SMOOTH,
+    ALGO_TANITA_SIRI,
+    ALGO_TANITA_BROZEK,
+    ALGO_HSIEH_2011,
+]
+
+# Legacy display mode value (for seamless migration)
+MODE_OVERRIDE = "override"
+
+# Defaults for Wi-Fi raw/unmatched & bodyfat options
+DEFAULT_SYNC_UNMATCHED_TO_OFFICIAL = False
+DEFAULT_OFFICIAL_BODYFAT_ALGORITHM = ALGO_OFFICIAL
+DEFAULT_COMPARE_BODYFAT_ALGORITHM = ALGO_DISABLED
+DEFAULT_IMPEDANCE_OFFSET = 0.0
 
 # API constants
 API_BASE_URL = "https://api.eufylife.com"
@@ -102,5 +144,15 @@ SENSOR_TYPES = {
         "name": "Protein Ratio",
         "unit": "%",
         "icon": "mdi:food-drumstick",
+    },
+    "body_fat_alt": {
+        "name": "Body Fat (Algorithm)",
+        "unit": "%",
+        "icon": "mdi:percent-box-outline",
+    },
+    "impedance": {
+        "name": "Impedance",
+        "unit": "Ω",
+        "icon": "mdi:omega",
     },
 }

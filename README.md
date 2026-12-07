@@ -6,108 +6,99 @@
 
 [![GitHub Release][releases-shield]][releases]
 [![License][license-shield]](LICENSE)
-[![hacs][hacsbadge]][hacs]
-[![Project Maintenance][maintenance-shield]][user_profile]
-[![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
-[![Community Forum][forum-shield]][forum]
+[![HACS][hacsbadge]][hacs]
 
-**This integration will set up the following platforms:**
+> Forked from [m4ary/eufylife-api-hacs](https://github.com/m4ary/eufylife-api-hacs) with direct Wi-Fi scale raw/unmatched data polling (no need to open the EufyLife app), optional cloud write-back, decoded bioelectrical impedance, configurable body composition algorithms, and Home Assistant 2025.12+/2026+ `OptionsFlow` compatibility.
+
+**This integration sets up the following platforms:**
 
 | Platform | Description |
 | -------- | ----------- |
-| `sensor` | Show current weight, target weight, body fat, muscle mass, and BMI for each family member |
-| `light` | Discover and control Eufy E10 lights (Outdoor Pathway T8L30, Indoor Floor Lamp T8L40) through the Eufy Life cloud |
+| `sensor` | Weight, target weight, body fat, muscle mass, water percentage, bone mass, BMR, body age, visceral fat, protein ratio, BMI, bioelectrical impedance, and optional comparison body fat sensor for each family member |
+| `light` | Discover and control Eufy E10 lights (Outdoor Pathway `T8L30`, Indoor Floor Lamp `T8L40`) through the EufyLife cloud |
 
 ## Features
 
-- 🔐 **Easy Setup**: Email/password authentication through Home Assistant UI
-- ⚖️ **Weight Tracking**: Current weight and target weight sensors
-- 📊 **Body Composition**: Body fat percentage, muscle mass, and BMI
-- 👥 **Multi-User**: Supports multiple family members on the same scale
-- 🔄 **Real-time Updates**: Automatic data synchronization with configurable intervals (1 min to 12 hours)
-- ⚙️ **Configurable**: Adjust update frequency after setup without restarting Home Assistante
-- 💡 **E10 Lights**: On/off, brightness, native RGBWW picker (including warm/cool white LEDs), classic presets and segmented control for Eufy E10 series (Outdoor Pathway T8L30 and Indoor Floor Lamp T8L40)
+- 🔐 **Easy UI Setup**: Direct email/password authentication through Home Assistant UI with automatic silent token refresh
+- 📶 **App-Free Wi-Fi Scale Sync**: Polls `wifi_scale/raw_data` and `wifi_scale/unmatched_data` directly from the EufyLife cloud so Wi-Fi scale weigh-ins (e.g. Smart Scale P2 Pro / P3) appear in Home Assistant without opening the mobile app
+- ☁️ **Optional Cloud Write-Back**: Optionally calculates full body composition from raw Wi-Fi measurements and writes them back to official `/v1/device/bulkData` (so the EufyLife app stays in sync)
+- 🧮 **Configurable Body Fat & Derived Composition Algorithms**:
+  - **Primary Algorithm** (used when calculating new Wi-Fi records for cloud write-back; already-persisted cloud records are kept verbatim in HA main sensors so HA always matches Eufy cloud / App):
+    - `official`: Eufy / Holtek official `BhTwoLegs140` equation
+    - `official_smooth`: Removes the official hard weight/height step jumps (e.g. male `< 61.0 kg` × 0.98)
+    - `tanita_siri`: Tanita foot-to-foot 50 kHz equation (Jebb et al., 2000, Siri)
+    - `tanita_brozek`: Tanita foot-to-foot 50 kHz equation (Jebb et al., 2000, Brožek)
+    - `hsieh_2011`: Hsieh et al. (2011) Asian foot-to-foot DXA-calibrated equation
+  - When a non-official primary algorithm is selected, directly derived metrics (`body_fat_mass`, `muscle_mass`, `water_percentage`, `skeletal_muscle_mass`, `protein_ratio`, Katch-McArdle `bmr`, `subcutaneous_fat_rate`) are recalculated consistently while `bone_mass`, `visceral_fat`, and `body_age` stay unchanged
+  - **Independent Comparison Sensor**: Optionally enable a second Body Fat sensor (`body_fat_alt`) using any algorithm (updates immediately on option change) or disable it completely
+  - **Impedance Calibration Offset**: Adjustable impedance offset in `Ω` (official Bh140 always uses `0 Ω`)
+  - **Child Safety Fallback**: Users under 18 or with `baby` profile always fall back to the official algorithm
+- 👥 **Multi-User**: Separate Home Assistant device and sensors per family member
+- 🌐 **Translations**: English (`en`) and Simplified Chinese (`zh-Hans`)
+- 💡 **E10 Lights**: On/off, brightness, native RGBWW picker, classic presets, and segmented DIY control for Eufy E10 series (`T8L30`, `T8L40`)
 
 ## Installation
 
-### HACS (Recommended)
+### HACS (Recommended — Custom Repository)
 
-1. Have [HACS](https://hacs.xyz/) installed
-2. In the HACS panel, go to "Integrations"
-3. Click the "+ EXPLORE & DOWNLOAD REPOSITORIES" button
-4. Search for "EufyLife API"
-5. Download this integration
+1. Open **HACS** in Home Assistant
+2. Click the **⋮** menu (top right) → **Custom repositories**
+3. Enter repository URL: `https://github.com/aureole999/eufylife-api-hacs`
+4. Select Category: **Integration** → click **Add**
+5. Search for **EufyLife API** in HACS and click **Download**
 6. Restart Home Assistant
-7. In the HA UI go to "Configuration" -> "Integrations" click "+" and search for "EufyLife API"
+7. Go to **Settings** → **Devices & services** → **Add Integration** → search for **EufyLife API**
 
 ### Manual Installation
 
-1. Using the tool of choice open the directory (folder) for your HA configuration (where you find `configuration.yaml`)
-2. If you do not have a `custom_components` directory (folder) there, you need to create it
-3. In the `custom_components` directory (folder) create a new folder called `eufylife_api`
-4. Download _all_ the files from the `custom_components/eufylife_api/` directory (folder) in this repository
-5. Place the files you downloaded in the new directory (folder) you created
-6. Restart Home Assistant
-7. In the HA UI go to "Configuration" -> "Integrations" click "+" and search for "EufyLife API"
+1. Copy `custom_components/eufylife_api/` into your Home Assistant `<config>/custom_components/eufylife_api/` directory
+2. Restart Home Assistant
+3. Go to **Settings** → **Devices & services** → **Add Integration** → search for **EufyLife API**
 
 ## Configuration
 
-Configuration is done through the Home Assistant UI:
+### Initial Setup
 
-1. Go to **Configuration** → **Integrations**
-2. Click **Add Integration** and search for "EufyLife API"
-3. Enter your EufyLife account credentials:
-   - **Email**: Your EufyLife account email
-   - **Password**: Your EufyLife account password
-4. Choose your preferred update interval (default: 5 minutes)
-5. The integration will automatically discover your devices and family members
-6. Scale sensors and E10 light entities will be created for supported devices
+1. Go to **Settings** → **Devices & services** → **Add Integration** → **EufyLife API**
+2. Enter your EufyLife **Email**, **Password**, **Country Code** (e.g. `US`, `JP`, `GB`, `DE`), and **Update Interval** (default: 5 minutes)
+3. The integration automatically discovers your scale family members and supported E10 lights
 
-Use the same direct email/password login that works in the Eufy Life app. Accounts
-created with Google or Apple sign-in may need a Eufy password set or reset first.
+Use the same direct email/password login that works in the EufyLife app. Accounts created with Google or Apple sign-in may need a Eufy password set first.
 
-### Update Intervals
+### Options
 
-You can configure how often the integration fetches new data:
+Go to **Settings** → **Devices & services** → **EufyLife API** → **Configure** to adjust:
 
-- **1 minute**: For frequent weighing sessions
-- **2 minutes**: For regular daily use
-- **5 minutes**: Recommended default
-- **10, 15, 30 minutes**: For moderate usage
-- **1, 2, 6, 12 hours**: For occasional use
+- **Update Interval**: 1 minute to 12 hours
+- **Country Code**: 2-letter regional account code
+- **Sync Wi-Fi raw/unmatched data back to official Eufy cloud**: When enabled, new pending Wi-Fi scale measurements are calculated with the selected Primary Algorithm and uploaded to official `/v1/device/bulkData` (cleaning up `wifi_scale/raw_data` afterwards). When disabled, pending raw records are read-only in Home Assistant.
+- **Primary Body Fat Algorithm**: Algorithm used for new Wi-Fi scale records and cloud write-back. Records already persisted in official cloud `/v1/device/data` are displayed verbatim in HA main sensors so Home Assistant and the EufyLife app stay identical.
+- **Comparison Body Fat Sensor Algorithm**: Optional secondary algorithm displayed in the independent comparison Body Fat sensor (recalculates immediately when changed), or **Disabled** to hide/remove the comparison sensor.
+- **Impedance Calibration Offset (Ω)**: Offset added to decoded bioelectrical impedance for custom algorithms (`-200` to `+200 Ω`).
 
-To change the update interval after setup:
-1. Go to **Configuration** → **Integrations**
-2. Find "EufyLife API" and click on it
-3. Click the **Options** button
-4. Select your desired update interval
-5. Click **Submit**
+## Sensors
 
-## Supported Devices
+For each family member, the integration creates:
 
-- EufyLife smart scales connected to the EufyLife mobile app
-- Eufy E10 lights, including Outdoor Pathway Lights (`T8L30`) and Indoor Floor Lamp (`T8L40`), cloud control including shared accounts
+| Sensor | Unit | Description |
+| ------ | ---- | ----------- |
+| **Weight** | `kg` | Current body weight |
+| **Target Weight** | `kg` | Target body weight |
+| **Body Fat** | `%` | Primary body fat percentage (matches official cloud `/v1/device/data`) |
+| **Muscle Mass** | `kg` | Muscle mass |
+| **BMI** | `kg/m²` | Body Mass Index |
+| **Water Percentage** | `%` | Body water percentage |
+| **Bone Mass** | `kg` | Bone mass |
+| **BMR** | `kcal/day` | Basal Metabolic Rate |
+| **Body Age** | `years` | Estimated metabolic/body age |
+| **Visceral Fat** | `level` | Visceral fat level |
+| **Protein Ratio** | `%` | Protein percentage |
+| **Impedance** | `Ω` | Decoded 50 kHz foot-to-foot bioelectrical impedance |
+| **Body Fat (Algorithm)** | `%` | Optional comparison body fat sensor (enabled via Options) |
 
-### Validation
+## E10 Light Controls
 
-If you have a light that is not being discovered, you can run a validation script to see which devices are linked to your account:
-
-1. Install dependencies: `pip install aiohttp cryptography paho-mqtt`
-2. Run the script: `python3 scripts/validate_lights.py`
-3. Enter your EufyLife credentials when prompted.
-
-The script will list all lights found in your account along with their model IDs,
-and provides an interactive menu to test power, brightness, colors and effects.
-Use the `d` option in the control menu to dump the raw effects catalog for
-troubleshooting skipped presets.
-
-### E10 light controls
-
-Open the light's more-info panel for brightness, the native RGBWW picker (supporting
-R, G, B, Warm White, and Cold White LEDs) and the effect selector. Classic presets
-are discovered from the account's Eufy catalog; the tested E10 exposes White, Warm
-White, Cool White, Welcome1, Alarm1 and Alexa1. Existing `light.turn_on`/`light.turn_off`
-automations keep working.
+Open the light's more-info panel for brightness, native RGBWW picker (R, G, B, Warm White, Cold White), and classic presets. Existing `light.turn_on`/`light.turn_off` actions work as usual:
 
 ```yaml
 action: light.turn_on
@@ -118,17 +109,7 @@ data:
   rgbww_color: [255, 128, 0, 255, 0]
 ```
 
-Replace `rgbww_color` with `effect: Warm White` to select a preset. Select a color
-or a preset, not both. Brightness is retained unless supplied in the action.
-Power/brightness come from device reports; color/effect are remembered only
-after a successful device ACK and are marked assumed in HA. The palette cannot
-yet be read back, including after restarting HA or changing colors in the app
-without changing modes.
-
-### Advanced Controls (Segmented DIY Mode)
-
-For more advanced control, such as setting different colors for each lamp segment,
-adjusting animation speed or direction, use the `eufylife_api.set_light_settings` service:
+For segmented DIY colors, animation speed, and direction, use `eufylife_api.set_light_settings`:
 
 ```yaml
 action: eufylife_api.set_light_settings
@@ -136,59 +117,22 @@ target:
   entity_id: light.eufy_e10_light
 data:
   colors:
-    - [255, 0, 0]      # Segment 1: Red
-    - [0, 255, 0]      # Segment 2: Green
-    - [0, 0, 255]      # Segment 3: Blue
-    - [255, 255, 0, 255, 0] # Segment 4: Yellow + Warm White
-  speed: 5             # 1 (slow) to 10 (fast)
-  direction: 1         # 0 or 1
+    - [255, 0, 0]
+    - [0, 255, 0]
+    - [0, 0, 255]
+    - [255, 255, 0, 255, 0]
+  speed: 5
+  direction: 1
 ```
-
-The `colors` list must have exactly as many entries as there are segments in your
-light (check the `lamp_count` attribute of the entity). Each entry can be a
-3-tuple `[R, G, B]` or a 5-tuple `[R, G, B, W, C]`.
-
-## Sensors
-
-For each family member, the integration creates the following sensors:
-
-- **Weight** (`sensor.{name}_weight`) - Current weight in kg
-- **Target Weight** (`sensor.{name}_target_weight`) - Weight goal in kg
-- **Body Fat** (`sensor.{name}_body_fat`) - Body fat percentage
-- **Muscle Mass** (`sensor.{name}_muscle_mass`) - Muscle mass in kg
-- **BMI** (`sensor.{name}_bmi`) - Body Mass Index
-
-### Device Information
-
-Each family member appears as a separate device in Home Assistant with:
-- Device name: "EufyLife Customer [ID]"
-- Manufacturer: EufyLife
-- Model: Smart Scale
-- Last update timestamp and interval information
 
 ## API Details
 
-This integration uses the official EufyLife API endpoints:
-
 - **Authentication**: `POST /v1/user/v2/email/login`
-- **Weight Data**: `GET /v1/customer/all_target`
-- **Detailed Data**: `GET /v1/customer/target/{customer_id}`
-- **E10 discovery**: encrypted Eufy Life AIoT device-list API
-- **E10 state/control**: certificate-authenticated Eufy Life MQTT
-
-
-## Limitations
-
-- Requires active internet connection for cloud API access
-- E10 newer-format animated/AI presets are not implemented; unsupported catalog entries are hidden
-- data are avaialbe after open the app in your phone
-- Token expires after 30 days (automatic re-authentication planned for future versions)
-- Historical data is limited to what's available via the current API endpoints
-
-## Contributions are welcome!
-
-If you want to contribute to this please read the [Contribution guidelines](.github/CONTRIBUTING.md)
-
+- **Customer Profiles & Devices**: `GET /v1/user/customers`, `GET /v1/device/`
+- **Official Scale Data**: `GET /v1/device/data`
+- **Pending Wi-Fi Scale Data**: `GET /v1/device/wifi_scale/raw_data/{device_id}`, `GET /v1/device/wifi_scale/unmatched_data`
+- **Optional Cloud Write-Back**: `POST /v1/device/bulkData`, `DELETE /v1/device/wifi_scale/raw_data`
+- **E10 Lights**: Encrypted EufyLife AIoT device-list API + certificate-authenticated MQTT
 
 ## Disclaimer
 
@@ -196,16 +140,8 @@ This is an unofficial integration. EufyLife and Eufy are trademarks of Anker Inn
 
 ---
 
-[integration_blueprint]: https://github.com/ludeeus/integration_blueprint
-[buymecoffee]: https://buymeacoffee.com/mshary
-[buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg?style=for-the-badge
 [hacs]: https://github.com/hacs/integration
 [hacsbadge]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
-[exampleimg]: .github/logo.png
-[forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge
-[forum]: https://community.home-assistant.io/
-[license-shield]: https://img.shields.io/github/license/m4ary/eufylife-api-hacs.svg?style=for-the-badge
-[maintenance-shield]: https://img.shields.io/badge/maintainer-%40mshary-blue.svg?style=for-the-badge
-[releases-shield]: https://img.shields.io/github/release/m4ary/eufylife-api-hacs.svg?style=for-the-badge
-[releases]: https://github.com/m4ary/eufylife-api-hacs/releases
-[user_profile]: https://github.com/m4ary
+[license-shield]: https://img.shields.io/github/license/aureole999/eufylife-api-hacs.svg?style=for-the-badge
+[releases-shield]: https://img.shields.io/github/release/aureole999/eufylife-api-hacs.svg?style=for-the-badge
+[releases]: https://github.com/aureole999/eufylife-api-hacs/releases

@@ -18,15 +18,38 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import TextSelector
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+)
 
 from .cloud import EufyLifeAuthError, async_login
 from .const import (
+    ALGO_OFFICIAL,
+    COMPARE_ALGORITHM_OPTIONS,
+    CONF_ALGORITHM_DISPLAY_MODE,
+    CONF_BODYFAT_ALGORITHM,
+    CONF_COMPARE_BODYFAT_ALGORITHM,
     CONF_COUNTRY,
+    CONF_IMPEDANCE_OFFSET,
+    CONF_OFFICIAL_BODYFAT_ALGORITHM,
+    CONF_SYNC_UNMATCHED_TO_OFFICIAL,
     CONF_UPDATE_INTERVAL,
+    DEFAULT_COMPARE_BODYFAT_ALGORITHM,
     DEFAULT_COUNTRY,
+    DEFAULT_IMPEDANCE_OFFSET,
+    DEFAULT_OFFICIAL_BODYFAT_ALGORITHM,
+    DEFAULT_SYNC_UNMATCHED_TO_OFFICIAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
+    MODE_OVERRIDE,
+    OFFICIAL_ALGORITHM_OPTIONS,
     UPDATE_INTERVAL_OPTIONS,
 )
 from .models import entry_country
@@ -45,9 +68,9 @@ class EufyLifeAPIConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry):
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Create the options flow."""
-        return EufyLifeAPIOptionsFlow(config_entry)
+        return EufyLifeAPIOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -78,7 +101,6 @@ class EufyLifeAPIConfigFlow(ConfigFlow, domain=DOMAIN):
                             CONF_PASSWORD: password,
                             CONF_COUNTRY: country,
                             CONF_UPDATE_INTERVAL: update_interval,
-                            "country": country,
                             "user_id": auth_data["user_id"],
                             "access_token": auth_data["access_token"],
                             "user_center_id": auth_data.get("user_center_id"),
@@ -241,10 +263,6 @@ class EufyLifeAPIConfigFlow(ConfigFlow, domain=DOMAIN):
 class EufyLifeAPIOptionsFlow(OptionsFlow):
     """Handle options flow for EufyLife API."""
 
-    def __init__(self, config_entry: ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
-
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -253,7 +271,7 @@ class EufyLifeAPIOptionsFlow(OptionsFlow):
             update_interval = UPDATE_INTERVAL_OPTIONS[user_input[CONF_UPDATE_INTERVAL]]
             country = user_input[CONF_COUNTRY]
 
-            # Update the config entry data
+            # Update the config entry data for interval & country
             new_data = {
                 **self.config_entry.data,
                 CONF_UPDATE_INTERVAL: update_interval,
@@ -263,7 +281,26 @@ class EufyLifeAPIOptionsFlow(OptionsFlow):
                 self.config_entry, data=new_data
             )
 
-            return self.async_create_entry(title="", data={})
+            options_data = {
+                CONF_SYNC_UNMATCHED_TO_OFFICIAL: bool(
+                    user_input.get(
+                        CONF_SYNC_UNMATCHED_TO_OFFICIAL,
+                        DEFAULT_SYNC_UNMATCHED_TO_OFFICIAL,
+                    )
+                ),
+                CONF_OFFICIAL_BODYFAT_ALGORITHM: user_input.get(
+                    CONF_OFFICIAL_BODYFAT_ALGORITHM,
+                    DEFAULT_OFFICIAL_BODYFAT_ALGORITHM,
+                ),
+                CONF_COMPARE_BODYFAT_ALGORITHM: user_input.get(
+                    CONF_COMPARE_BODYFAT_ALGORITHM,
+                    DEFAULT_COMPARE_BODYFAT_ALGORITHM,
+                ),
+                CONF_IMPEDANCE_OFFSET: float(
+                    user_input.get(CONF_IMPEDANCE_OFFSET, DEFAULT_IMPEDANCE_OFFSET)
+                ),
+            }
+            return self.async_create_entry(title="", data=options_data)
 
         # Get current interval
         current_interval = self.config_entry.data.get(
@@ -278,6 +315,32 @@ class EufyLifeAPIOptionsFlow(OptionsFlow):
             "5 minutes",
         )
 
+        opts = self.config_entry.options
+        current_sync = opts.get(
+            CONF_SYNC_UNMATCHED_TO_OFFICIAL, DEFAULT_SYNC_UNMATCHED_TO_OFFICIAL
+        )
+        # Migrate legacy options cleanly if new keys are not yet saved
+        if CONF_OFFICIAL_BODYFAT_ALGORITHM in opts:
+            current_official_algo = opts[CONF_OFFICIAL_BODYFAT_ALGORITHM]
+        elif opts.get(CONF_ALGORITHM_DISPLAY_MODE) == MODE_OVERRIDE:
+            current_official_algo = opts.get(
+                CONF_BODYFAT_ALGORITHM, DEFAULT_OFFICIAL_BODYFAT_ALGORITHM
+            )
+        else:
+            current_official_algo = DEFAULT_OFFICIAL_BODYFAT_ALGORITHM
+
+        if CONF_COMPARE_BODYFAT_ALGORITHM in opts:
+            current_compare_algo = opts[CONF_COMPARE_BODYFAT_ALGORITHM]
+        elif CONF_BODYFAT_ALGORITHM in opts:
+            if opts.get(CONF_ALGORITHM_DISPLAY_MODE) == MODE_OVERRIDE:
+                current_compare_algo = ALGO_OFFICIAL
+            else:
+                current_compare_algo = opts[CONF_BODYFAT_ALGORITHM]
+        else:
+            current_compare_algo = DEFAULT_COMPARE_BODYFAT_ALGORITHM
+
+        current_offset = opts.get(CONF_IMPEDANCE_OFFSET, DEFAULT_IMPEDANCE_OFFSET)
+
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
@@ -289,6 +352,42 @@ class EufyLifeAPIOptionsFlow(OptionsFlow):
                         CONF_COUNTRY,
                         default=entry_country(self.config_entry.data),
                     ): TextSelector(),
+                    vol.Required(
+                        CONF_SYNC_UNMATCHED_TO_OFFICIAL,
+                        default=current_sync,
+                    ): BooleanSelector(),
+                    vol.Required(
+                        CONF_OFFICIAL_BODYFAT_ALGORITHM,
+                        default=current_official_algo,
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=OFFICIAL_ALGORITHM_OPTIONS,
+                            mode=SelectSelectorMode.DROPDOWN,
+                            translation_key="official_bodyfat_algorithm",
+                        )
+                    ),
+                    vol.Required(
+                        CONF_COMPARE_BODYFAT_ALGORITHM,
+                        default=current_compare_algo,
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=COMPARE_ALGORITHM_OPTIONS,
+                            mode=SelectSelectorMode.DROPDOWN,
+                            translation_key="compare_bodyfat_algorithm",
+                        )
+                    ),
+                    vol.Required(
+                        CONF_IMPEDANCE_OFFSET,
+                        default=current_offset,
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=-200,
+                            max=200,
+                            step=1,
+                            unit_of_measurement="Ω",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
                 }
             ),
         )
