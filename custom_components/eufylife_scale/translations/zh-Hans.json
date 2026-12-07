@@ -1,14 +1,50 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "EufyLife Scale",
+        "description": "输入你的 EufyLife 账号信息以连接智能体脂秤。",
+        "data": {
+          "email": "邮箱",
+          "password": "密码",
+          "country": "国家代码",
+          "update_interval": "轮询间隔"
+        },
+        "data_description": {
+          "country": "创建 EufyLife 账号时的两位国家代码（如 US、JP、CN、DE）。",
+          "update_interval": "向 EufyLife 云端轮询新体重数据的频率。"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新认证 EufyLife Scale",
+        "description": "登录凭证已失效，请重新输入账号密码。",
+        "data": {
+          "email": "邮箱",
+          "password": "密码",
+          "country": "国家代码"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接到 EufyLife 云端",
+      "invalid_auth": "邮箱或密码错误",
+      "unknown": "发生未知错误"
+    },
+    "abort": {
+      "already_configured": "该账号已配置",
+      "reauth_successful": "重新认证成功"
+    }
+  },
   "options": {
     "step": {
       "init": {
-        "title": "EufyLife API 选项",
+        "title": "EufyLife Scale 选项",
         "description": "配置 Wi-Fi 原始数据云端回写、主/对比体脂率算法及阻抗校准偏移。",
         "data": {
           "country": "国家代码",
           "update_interval": "轮询间隔",
           "sync_unmatched_to_official": "将拉取的 Wi-Fi 原始/未认领数据写回官方云端",
-          "official_bodyfat_algorithm": "覆盖官方体脂率的算法（主传感器 & 云端回写）",
+          "official_bodyfat_algorithm": "覆盖官方体脂率的算法（新称重 & 云端回写）",
           "compare_bodyfat_algorithm": "对比用体脂率传感器的算法",
           "impedance_offset": "阻抗校准偏移 (Ω)"
         },

@@ -1,0 +1,12 @@
+refresh_data:
+  name: "Refresh EufyLife Scale Data"
+  description: "Manually trigger a scale data refresh from EufyLife cloud"
+  fields:
+    entity_id:
+      name: "Entity ID"
+      description: "Target a specific EufyLife Scale sensor (optional)"
+      required: false
+      selector:
+        entity:
+          domain: sensor
+          integration: eufylife_scale

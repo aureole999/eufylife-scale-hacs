@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "EufyLife API",
-        "description": "Enter your EufyLife account credentials to connect smart scales and E10 lights.",
+        "title": "EufyLife Scale",
+        "description": "Enter your EufyLife account credentials to connect your smart scale.",
         "data": {
           "email": "Email",
           "password": "Password",
@@ -11,12 +11,12 @@
           "update_interval": "Update Interval"
         },
         "data_description": {
-          "country": "2-letter country code (e.g. US, DE, GB) where your EufyLife account was created. This determines which regional API server is used.",
+          "country": "2-letter country code (e.g. US, JP, DE, GB) where your EufyLife account was created. This determines which regional API server is used.",
           "update_interval": "How often to check for new weight data"
         }
       },
       "reauth_confirm": {
-        "title": "Re-authenticate EufyLife API",
+        "title": "Re-authenticate EufyLife Scale",
         "description": "Your credentials need to be updated. Please re-enter your login information.",
         "data": {
           "email": "Email",
@@ -38,18 +38,18 @@
   "options": {
     "step": {
       "init": {
-        "title": "EufyLife API Options",
-        "description": "Configure your EufyLife API integration options.",
+        "title": "EufyLife Scale Options",
+        "description": "Configure your EufyLife Scale integration options.",
         "data": {
           "country": "Country Code",
           "update_interval": "Update Interval",
           "sync_unmatched_to_official": "Sync Wi-Fi raw/unmatched data back to official Eufy cloud",
-          "official_bodyfat_algorithm": "Primary Body Fat Algorithm (Overrides Official Sensor & Cloud Upload)",
+          "official_bodyfat_algorithm": "Primary Body Fat Algorithm (New Wi-Fi Records & Cloud Write-Back)",
           "compare_bodyfat_algorithm": "Comparison Body Fat Sensor Algorithm",
           "impedance_offset": "Impedance Calibration Offset (Ω)"
         },
         "data_description": {
-          "country": "2-letter country code (e.g. US, DE, GB) where your EufyLife account was created. This determines which regional API server is used.",
+          "country": "2-letter country code (e.g. US, JP, DE, GB) where your EufyLife account was created. This determines which regional API server is used.",
           "update_interval": "How often to check for new weight data",
           "sync_unmatched_to_official": "When enabled, newly fetched Wi-Fi scale raw/unmatched records are calculated using the Primary algorithm and written back to official /v1/device/data. When disabled, raw data is read-only for Home Assistant.",
           "official_bodyfat_algorithm": "Algorithm used when calculating new Wi-Fi scale records for cloud write-back (and pending raw records). Already-persisted cloud records are kept verbatim in HA main sensors so HA stays identical to Eufy cloud. Children (<18) always fall back to official.",
@@ -116,16 +116,6 @@
       },
       "impedance": {
         "name": "Impedance"
-      }
-    },
-    "number": {
-      "effect_speed": {
-        "name": "Effect Speed"
-      }
-    },
-    "select": {
-      "effect_direction": {
-        "name": "Effect Direction"
       }
     }
   }

@@ -1,6 +1,6 @@
-"""Constants for the EufyLife API integration."""
+"""Constants for the EufyLife Scale integration."""
 
-DOMAIN = "eufylife_api"
+DOMAIN = "eufylife_scale"
 
 # Configuration keys
 CONF_EMAIL = "email"
@@ -12,10 +12,6 @@ CONF_SYNC_UNMATCHED_TO_OFFICIAL = "sync_unmatched_to_official"
 CONF_OFFICIAL_BODYFAT_ALGORITHM = "official_bodyfat_algorithm"
 CONF_COMPARE_BODYFAT_ALGORITHM = "compare_bodyfat_algorithm"
 CONF_IMPEDANCE_OFFSET = "impedance_offset"
-
-# Legacy option keys (for seamless migration)
-CONF_BODYFAT_ALGORITHM = "bodyfat_algorithm"
-CONF_ALGORITHM_DISPLAY_MODE = "algorithm_display_mode"
 
 # Body fat algorithm choices
 ALGO_DISABLED = "disabled"
@@ -42,10 +38,7 @@ COMPARE_ALGORITHM_OPTIONS = [
     ALGO_HSIEH_2011,
 ]
 
-# Legacy display mode value (for seamless migration)
-MODE_OVERRIDE = "override"
-
-# Defaults for Wi-Fi raw/unmatched & bodyfat options
+# Defaults for Wi-Fi raw/unmatched & body composition options
 DEFAULT_SYNC_UNMATCHED_TO_OFFICIAL = False
 DEFAULT_OFFICIAL_BODYFAT_ALGORITHM = ALGO_OFFICIAL
 DEFAULT_COMPARE_BODYFAT_ALGORITHM = ALGO_DISABLED
@@ -54,14 +47,13 @@ DEFAULT_IMPEDANCE_OFFSET = 0.0
 # API constants
 API_BASE_URL = "https://api.eufylife.com"
 AUTH_API_BASE_URL = "https://home-api.eufylife.com/v1"
-LIGHT_API_BASE_URL = "https://aiot-light-api-pr.eufylife.com"
 CLIENT_ID = "eufy-app"
 CLIENT_SECRET = "8FHf22gaTKu7MZXqz5zytw"
 
-# Country the integration authenticated with before it stored one per entry.
+# Default country code
 DEFAULT_COUNTRY = "US"
 
-# User-Agent version - update if EufyLife releases newer app versions
+# User-Agent version
 USER_AGENT_VERSION = "3.3.12"
 
 # Default update interval in seconds (5 minutes)

@@ -1,4 +1,4 @@
-"""Support for EufyLife API sensors."""
+"""Support for EufyLife Scale sensors."""
 
 from __future__ import annotations
 
@@ -38,8 +38,6 @@ from .const import (
     ALGO_OFFICIAL,
     API_BASE_URL,
     AUTH_API_BASE_URL,
-    CONF_ALGORITHM_DISPLAY_MODE,
-    CONF_BODYFAT_ALGORITHM,
     CONF_COMPARE_BODYFAT_ALGORITHM,
     CONF_IMPEDANCE_OFFSET,
     CONF_OFFICIAL_BODYFAT_ALGORITHM,
@@ -51,7 +49,6 @@ from .const import (
     DEFAULT_SYNC_UNMATCHED_TO_OFFICIAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
-    MODE_OVERRIDE,
     SENSOR_TYPES,
     USER_AGENT_VERSION,
 )
@@ -116,29 +113,21 @@ class EufyLifeDataUpdateCoordinator(DataUpdateCoordinator):
 
     @property
     def official_bodyfat_algorithm(self) -> str:
-        """Primary algorithm used for main Body Fat sensor and cloud upload."""
-        opts = self.entry.options
-        if CONF_OFFICIAL_BODYFAT_ALGORITHM in opts:
-            return str(opts[CONF_OFFICIAL_BODYFAT_ALGORITHM])
-        # Legacy migration
-        if opts.get(CONF_ALGORITHM_DISPLAY_MODE) == MODE_OVERRIDE:
-            return str(
-                opts.get(CONF_BODYFAT_ALGORITHM, DEFAULT_OFFICIAL_BODYFAT_ALGORITHM)
+        """Primary algorithm used for new Wi-Fi scale records and cloud write-back."""
+        return str(
+            self.entry.options.get(
+                CONF_OFFICIAL_BODYFAT_ALGORITHM, DEFAULT_OFFICIAL_BODYFAT_ALGORITHM
             )
-        return DEFAULT_OFFICIAL_BODYFAT_ALGORITHM
+        )
 
     @property
     def compare_bodyfat_algorithm(self) -> str:
         """Secondary algorithm for the optional comparison Body Fat sensor."""
-        opts = self.entry.options
-        if CONF_COMPARE_BODYFAT_ALGORITHM in opts:
-            return str(opts[CONF_COMPARE_BODYFAT_ALGORITHM])
-        # Legacy migration
-        if CONF_BODYFAT_ALGORITHM in opts:
-            if opts.get(CONF_ALGORITHM_DISPLAY_MODE) == MODE_OVERRIDE:
-                return ALGO_OFFICIAL
-            return str(opts[CONF_BODYFAT_ALGORITHM])
-        return DEFAULT_COMPARE_BODYFAT_ALGORITHM
+        return str(
+            self.entry.options.get(
+                CONF_COMPARE_BODYFAT_ALGORITHM, DEFAULT_COMPARE_BODYFAT_ALGORITHM
+            )
+        )
 
     @property
     def impedance_offset(self) -> float:
@@ -976,7 +965,7 @@ async def async_setup_entry(
     entry: EufyLifeConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up EufyLife API sensor based on a config entry."""
+    """Set up EufyLife Scale sensors based on a config entry."""
     if not entry.runtime_data.customer_ids:
         _LOGGER.info("No EufyLife scale customers found; skipping scale polling")
         return
@@ -1046,10 +1035,10 @@ class EufyLifeSensorEntity(CoordinatorEntity, SensorEntity):
         """Return device information about this EufyLife device."""
         return DeviceInfo(
             identifiers={(DOMAIN, f"{self.entry.entry_id}_{self.customer_id}")},
-            name=f"EufyLife Customer {self.customer_id[:8]}",
+            name=f"EufyLife Scale {self.customer_id[:8]}",
             manufacturer="EufyLife",
             model="Smart Scale",
-            sw_version="1.0.0",
+            sw_version="2.4.0",
         )
 
     @property
