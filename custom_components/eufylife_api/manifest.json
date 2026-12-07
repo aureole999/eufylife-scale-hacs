@@ -7,6 +7,6 @@
   "integration_type": "device",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/aureole999/eufylife-api-hacs/issues",
-  "requirements": ["requests>=2.25.0", "paho-mqtt>=2.1.0"],
+  "requirements": ["paho-mqtt>=2.1.0"],
   "version": "2.4.0"
 }
